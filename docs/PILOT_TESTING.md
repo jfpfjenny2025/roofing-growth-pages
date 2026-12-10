@@ -4,7 +4,7 @@
 
 - A Vercel Preview build succeeding does not prove the app is safe for real customers.
 - Run `npm run test:unit` for validation and redirect regression checks; no database, credentials or browser is required.
-- GitHub Actions runs these checks and TypeScript compilation with no production secrets.
+- GitHub Actions runs unit checks and TypeScript compilation with no production secrets. A separate local-integration job starts disposable Supabase services in the runner, loads repository migrations and seed data, and runs browser/API tests with only local credentials. No cloud link or hosted Supabase access token is used. Its results are required before release.
 - The dependency lockfile is still required for repeatable installs. Generate and review it in a trusted development environment before release; switch CI to npm ci afterward.
 - Do not merge this draft or publish a commercial subscription until the remaining gates pass.
 
@@ -12,7 +12,7 @@
 
 Start a local Supabase instance and apply the reviewed migrations and demo seed in that instance, not a linked cloud project. Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY explicitly in the test shell from the local instance; do not paste real credentials into source code. The E2E configuration rejects hosted database URLs and starts a separate server with email delivery disabled. Install Playwright Chromium, then run `npm run test:e2e`.
 
-Verify signup, onboarding, lead intake, dashboard status changes and anonymous access. Add two distinct test tenants and verify that each can access only its own nonpublic leads, subscriptions and assets. Verify authorization at the database/API level, not just the UI.
+Verify signup, onboarding, lead intake, dashboard status changes and anonymous access. The tenant-isolation test creates two synthetic companies and verifies reads of leads, subscriptions and assets, allowed own-lead updates, denied foreign-lead updates, and denied anonymous reads. Verify authorization at the database/API level, not just the UI.
 
 ## Remote staging
 

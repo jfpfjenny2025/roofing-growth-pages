@@ -19,11 +19,8 @@ test("signup, onboarding, lead capture and dashboard", async ({ page }) => {
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: /create account/i }).click();
 
-  // If email confirmation is on, we land on /login — skip gracefully.
-  await page.waitForURL(/\/(onboarding|login)/);
-  if (page.url().includes("/login")) {
-    test.skip(true, "Email confirmation is enabled; enable auto-confirm to run this flow.");
-  }
+  // Local integration must exercise onboarding; never silently skip a release gate.
+  await expect(page).toHaveURL(/\/onboarding/, { timeout: 30_000 });
 
   // Onboarding
   await page.getByLabel(/Business name/i).fill("E2E Roofing");
@@ -32,7 +29,7 @@ test("signup, onboarding, lead capture and dashboard", async ({ page }) => {
   await page.getByRole("button", { name: /create my website/i }).click();
 
   await page.waitForURL(/\/dashboard/);
-  await expect(page.getByText(/E2E Roofing/i)).toBeVisible();
+  await expect(page.getByText(/E2E Roofing/i).first()).toBeVisible();
 
   // Submit a lead on the new tenant's public site
   await page.goto(`/s/${slug}`);
