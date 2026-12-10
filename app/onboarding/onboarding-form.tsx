@@ -109,10 +109,14 @@ export function OnboardingForm({ defaultEmail }: { defaultEmail: string }) {
             <Label htmlFor="business_name">Business name *</Label>
             <Input
               id="business_name"
-              {...register("business_name", { required: true })}
-              onBlur={(e) => {
-                if (!getValues("slug")) setValue("slug", slugify(e.target.value));
-              }}
+              {...register("business_name", {
+                required: true,
+                onBlur: (e) => {
+                  if (!getValues("slug")) {
+                    setValue("slug", slugify(e.target.value), { shouldDirty: true });
+                  }
+                },
+              })}
               placeholder="Apex Roofing Co"
             />
             {errors.business_name ? <p className="text-xs text-red-600">Required</p> : null}
