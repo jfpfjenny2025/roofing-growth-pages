@@ -26,3 +26,7 @@ Provision an independent development database only after cost approval, configur
 - Reproducible dependency lockfile and vulnerability review
 - Billing in test mode and then explicitly approved live mode
 - Explicit owner approval before merging or promoting production
+
+## Private sales demonstration
+
+The /pilot route is a bilingual, fictional sales demo, intentionally separate from real registration, billing and leads. It stores simulated interactions only in component state and does not use a database or API. The exact route bypasses auth session refresh on the application host only. The provisional $99/month offer is for feedback, not a live subscription or promise of service. A noindex directive is not access control; keep remote preview protection enabled and do not promote to production before approval.
