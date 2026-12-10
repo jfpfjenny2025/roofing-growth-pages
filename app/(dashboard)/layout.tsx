@@ -29,6 +29,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Link href="/leads" className="hover:text-foreground">
                 Leads
               </Link>
+              <Link href="/settings/billing" className="hover:text-foreground">
+                Billing
+              </Link>
               <a
                 href={tenantUrl(tenant.slug)}
                 target="_blank"

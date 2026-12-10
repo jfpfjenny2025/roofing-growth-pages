@@ -37,6 +37,13 @@ test("signup, onboarding, lead capture and dashboard", async ({ page }) => {
   await page.waitForURL(/\/dashboard/);
   await expect(page.getByText(/E2E Roofing/i).first()).toBeVisible();
 
+  // Billing must fail closed in the standard local CI without sandbox credentials.
+  await page.goto("/settings/billing");
+  await expect(page.getByRole("heading", { name: "Billing & subscription" })).toBeVisible();
+  await expect(page.getByText("Sandbox billing is disabled.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start test subscription" })).toBeDisabled();
+  await page.goto("/dashboard");
+
   // Verify the exact submitted slug and published profile via anonymous RLS.
   // This separates a missing database record from an HTTP/rendering failure.
   const anon = createClient<Database>(
