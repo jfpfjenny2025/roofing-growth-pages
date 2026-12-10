@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "db:types": "echo 'Use Supabase MCP generate_typescript_types or the Supabase CLI to refresh types/database.ts'"
+    "db:types": "echo 'Use Supabase MCP generate_typescript_types or the Supabase CLI to refresh types/database.ts'",
+    "test:unit": "playwright test --config=playwright.unit.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
