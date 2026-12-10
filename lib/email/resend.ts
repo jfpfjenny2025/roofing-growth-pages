@@ -29,7 +29,7 @@ export async function sendLeadNotification({ to, businessName, lead }: LeadEmail
     process.env.LEAD_NOTIFICATION_FROM ?? "Roofing Growth Pages <onboarding@resend.dev>";
 
   const html = `
-    <h2>New lead for ${businessName} 🎉</h2>
+    <h2>New lead for ${escapeHtml(businessName)} 🎉</h2>
     <p><strong>Name:</strong> ${escapeHtml(lead.name)}</p>
     <p><strong>Phone:</strong> ${escapeHtml(lead.phone)}</p>
     ${lead.email ? `<p><strong>Email:</strong> ${escapeHtml(lead.email)}</p>` : ""}
@@ -39,15 +39,19 @@ export async function sendLeadNotification({ to, businessName, lead }: LeadEmail
   `;
 
   try {
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from,
       to,
       subject: `New roofing lead: ${lead.name}`,
       html,
     });
+    if (result.error) {
+      console.error("[resend] notification rejected", result.error.name);
+      return { skipped: true as const };
+    }
     return { skipped: false as const };
-  } catch (err) {
-    console.error("[resend] failed to send lead notification", err);
+  } catch {
+    console.error("[resend] failed to send lead notification");
     return { skipped: true as const };
   }
 }

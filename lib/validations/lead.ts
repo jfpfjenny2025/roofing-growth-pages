@@ -12,12 +12,15 @@ export type LeadStatus = (typeof leadStatuses)[number];
 
 /** Public lead submission payload (from the tenant website lead form). */
 export const leadInputSchema = z.object({
-  // Honeypot — must be empty. Bots tend to fill every field.
-  company_website: z.string().max(0).optional().or(z.literal("")),
+  // Accept a bounded value so the API can silently discard automated submissions.
+  company_website: z.string().max(500).optional(),
 
-  tenant_slug: z.string().min(1, "Missing tenant"),
-  name: z.string().min(2, "Please enter your name").max(120),
-  phone: z.string().min(7, "Please enter a valid phone").max(30),
+  tenant_slug: z.string().min(3).max(40).regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$/, "Invalid tenant"),
+  name: z.string().trim().min(2, "Please enter your name").max(120),
+  phone: z.string().trim().max(30).refine((value) => {
+    const digits = value.replace(/\D/g, "");
+    return /^\+?[\d().\s-]+$/.test(value) && digits.length >= 7 && digits.length <= 15;
+  }, "Please enter a valid phone"),
   email: z.string().email("Please enter a valid email").max(160).optional().or(z.literal("")),
   message: z.string().max(2000).optional().or(z.literal("")),
   source_page: z.string().max(300).optional(),

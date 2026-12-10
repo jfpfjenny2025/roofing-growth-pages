@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { safeAuthPath } from "@/lib/auth-redirect";
 
 export async function signIn(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
@@ -13,7 +14,7 @@ export async function signIn(formData: FormData) {
   if (error) {
     redirect(`/login?error=${encodeURIComponent(error.message)}`);
   }
-  redirect(next || "/dashboard");
+  redirect(safeAuthPath(next, "/dashboard"));
 }
 
 export async function signUp(formData: FormData) {

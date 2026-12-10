@@ -22,6 +22,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(rewriteUrl);
   }
 
+  // A self-contained, synthetic sales demo. No session or database is needed.
+  // Exact public route only; private routes still go through auth below.
+  if (url.pathname === "/pilot") return NextResponse.next();
+
   // 2) App host → refresh the Supabase session and gate private routes.
   const { response, user } = await updateSession(request);
 
